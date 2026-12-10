@@ -90,13 +90,13 @@
   "dependencies": {
     "@azure/identity": "^4.8.0",
     "@azure/service-bus": "^7.10.0",
-    "@raycast/api": "^1.93.2",
-    "@raycast/utils": "^1.17.0"
+    "@raycast/api": "^2.16.0",
+    "@raycast/utils": "^2.3.3"
   },
   "devDependencies": {
     "@raycast/eslint-config": "^1.0.11",
-    "@types/node": "20.8.10",
-    "@types/react": "18.3.3",
+    "@types/node": "^26.6.5",
+    "@types/react": "^19.3.0",
     "eslint": "^8.57.0",
     "prettier": "^3.3.3",
     "typescript": "^5.4.5"
@@ -108,5 +108,19 @@
     "lint": "ray lint",
     "prepublishOnly": "echo \"\\n\\nIt seems like you are trying to publish the Raycast extension to npm.\\n\\nIf you did intend to publish it to npm, remove the \\`prepublishOnly\\` script and rerun \\`npm publish\\` again.\\nIf you wanted to publish it to the Raycast Store instead, use \\`npm run publish\\` instead.\\n\\n\" && exit 1",
     "publish": "npx @raycast/api@latest publish"
-  }
+  },
+  "widgets": [
+    {
+      "name": "dead-letters",
+      "title": "Dead Letters",
+      "description": "Dead-letter counts of Service Bus queues and subscriptions in the active subscription",
+      "interval": "15m"
+    },
+    {
+      "name": "exceptions",
+      "title": "Exceptions",
+      "description": "Hourly Application Insights exceptions of the last 24 hours, per app",
+      "interval": "15m"
+    }
+  ]
 }

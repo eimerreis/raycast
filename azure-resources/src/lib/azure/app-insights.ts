@@ -1,6 +1,6 @@
 import type { TokenCredential } from "@azure/identity";
 import { AzureRequest } from "./arm";
-import { Kql } from "./resource-graph";
+import { AzureResource, Kql, ListResourcesOfType } from "./resource-graph";
 
 const appInsightsApi = "https://api.applicationinsights.io";
 
@@ -79,6 +79,57 @@ export const QueryAppInsights = async (
     resource: appInsightsApi,
   });
   return Rows(await json());
+};
+
+export type ExceptionSeries = {
+  app: AzureResource;
+  /** Exceptions per hour over the last 24 hours, oldest first. */
+  counts: number[];
+  total: number;
+};
+
+const exceptionSeriesQuery = [
+  "exceptions",
+  "| make-series exceptions = count() default = 0 on timestamp from bin(ago(24h), 1h) to now() step 1h",
+  "| project exceptions",
+].join("\n");
+
+/** A KQL `dynamic` column arrives as an array or as its JSON text, depending on the API. */
+const ToNumbers = (value: unknown): number[] => {
+  const array = typeof value === "string" ? JSON.parse(value) : value;
+  return Array.isArray(array) ? array.map(Number) : [];
+};
+
+const MapWithConcurrency = async <T, R>(items: T[], limit: number, map: (item: T) => Promise<R>) => {
+  const results: R[] = new Array(items.length);
+  let next = 0;
+  const worker = async () => {
+    while (next < items.length) {
+      const index = next++;
+      results[index] = await map(items[index]);
+    }
+  };
+  await Promise.all(Array.from({ length: Math.min(limit, items.length) }, worker));
+  return results;
+};
+
+/** Hourly exception counts of every Application Insights component with exceptions in the last 24 hours. */
+export const GetExceptionSeries = async (credential: TokenCredential, subscriptionId: string) => {
+  const apps = await ListResourcesOfType(credential, [subscriptionId], "microsoft.insights/components");
+  const series = await MapWithConcurrency(
+    apps.filter((app) => app.properties?.AppId),
+    6,
+    async (app): Promise<ExceptionSeries> => {
+      // One app the token cannot query must not hide the others.
+      const [row] = await QueryAppInsights(credential, app.properties!.AppId, exceptionSeriesQuery, "PT24H").catch(
+        () => [],
+      );
+      // Without any exceptions, make-series returns no row at all.
+      const counts = row ? ToNumbers(row.exceptions) : [];
+      return { app, counts, total: counts.reduce((sum, count) => sum + count, 0) };
+    },
+  );
+  return series.filter((item) => item.total > 0).sort((a, b) => b.total - a.total);
 };
 
 export type TelemetryFilter = {

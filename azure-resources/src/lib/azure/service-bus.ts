@@ -1,7 +1,7 @@
 import type { TokenCredential } from "@azure/identity";
 import { ServiceBusClient, ServiceBusReceivedMessage } from "@azure/service-bus";
 import { ArmList } from "./arm";
-import { AzureResource } from "./resource-graph";
+import { AzureResource, ListResourcesOfType } from "./resource-graph";
 
 const apiVersion = "2021-11-01";
 
@@ -61,6 +61,16 @@ export const GetServiceBusEntities = async (credential: TokenCredential, namespa
     ),
   );
   return [...queues.map((queue) => ToEntity(namespace, queue, "queue")), ...subscriptions.flat()];
+};
+
+/** Entities with dead letters across all Service Bus namespaces of a subscription, highest count first. */
+export const GetDeadLetteredEntities = async (credential: TokenCredential, subscriptionId: string) => {
+  const namespaces = await ListResourcesOfType(credential, [subscriptionId], "microsoft.servicebus/namespaces");
+  const entities = await Promise.all(namespaces.map((namespace) => GetServiceBusEntities(credential, namespace)));
+  return entities
+    .flat()
+    .filter((entity) => entity.deadLetterCount > 0)
+    .sort((a, b) => b.deadLetterCount - a.deadLetterCount || a.path.localeCompare(b.path));
 };
 
 export type DeadLetterMessage = {
