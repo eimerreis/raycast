@@ -16,7 +16,7 @@ type Props = {
   showLocation?: boolean;
   showSubscription?: boolean;
   /** Extra actions appended at the end, e.g. switching the subscription or removing from recents. */
-  extraActions?: JSX.Element;
+  extraActions?: React.JSX.Element;
 };
 
 export const ResourceListItem = ({
@@ -61,7 +61,7 @@ export const ResourceActions = ({
   showDetailsAction,
 }: {
   context: ResourceContext;
-  extraActions?: JSX.Element;
+  extraActions?: React.JSX.Element;
   showDetailsAction?: boolean;
 }) => {
   const { resource, fetchArgs, visit, refresh } = context;

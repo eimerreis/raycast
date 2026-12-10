@@ -17,7 +17,7 @@ type Props = {
   namespaces: AzureResource[];
   fetchArgs: FetchArgs;
   isLoadingNamespaces?: boolean;
-  extraActions?: JSX.Element;
+  extraActions?: React.JSX.Element;
 };
 
 export const ServiceBusEntities = ({ namespaces, fetchArgs, isLoadingNamespaces, extraActions }: Props) => {
@@ -90,7 +90,7 @@ const EntityItem = ({
   entity: ServiceBusEntity;
   fetchArgs: FetchArgs;
   refresh: () => void;
-  extraActions?: JSX.Element;
+  extraActions?: React.JSX.Element;
 }) => (
   <List.Item
     icon={entity.kind === "queue" ? Icon.Tray : Icon.Megaphone}

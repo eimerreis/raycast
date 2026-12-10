@@ -6,7 +6,12 @@ import { AzureResource, ListResourcesOfType } from "./lib/azure/resource-graph";
 import { SwitchSubscriptionAction } from "./subscription-list";
 import { PropsWithFetchArgs, withFetchArgs } from "./with-fetch-args";
 
-const AppInsightsCommand = ({ fetchArgs, reloadFetchArgs }: PropsWithFetchArgs) => {
+/** Set by the Exceptions widget to open one app's exceptions directly. */
+export type AppInsightsLaunchContext = { appId?: string };
+
+type Props = PropsWithFetchArgs & { launchContext?: AppInsightsLaunchContext };
+
+const AppInsightsCommand = ({ fetchArgs, reloadFetchArgs, launchContext }: Props) => {
   const { data, isLoading } = useCachedPromise(
     (subscriptionId: string) =>
       ListResourcesOfType(fetchArgs.credential, [subscriptionId], "microsoft.insights/components"),
@@ -16,6 +21,14 @@ const AppInsightsCommand = ({ fetchArgs, reloadFetchArgs }: PropsWithFetchArgs) 
     namespace: "app-insights",
     key: (item) => item.id,
   });
+
+  const launchedApp = data?.find((app) => app.id.toLowerCase() === launchContext?.appId?.toLowerCase());
+  if (launchContext?.appId && isLoading && !launchedApp) {
+    return <List isLoading searchBarPlaceholder="Loading..." />;
+  }
+  if (launchedApp) {
+    return <AppInsightsLogs app={launchedApp} fetchArgs={fetchArgs} initialSelection="exceptions:PT24H" />;
+  }
 
   return (
     <List

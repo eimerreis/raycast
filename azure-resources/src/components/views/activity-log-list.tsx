@@ -25,7 +25,7 @@ type Props = {
   scope?: ActivityLogScope;
   /** Shown in the navigation title, e.g. the resource or group name. */
   title?: string;
-  extraActions?: JSX.Element;
+  extraActions?: React.JSX.Element;
 };
 
 export const ActivityLogList = ({ fetchArgs, scope = {}, title, extraActions }: Props) => {

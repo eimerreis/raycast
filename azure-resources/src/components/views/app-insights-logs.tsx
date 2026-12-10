@@ -21,6 +21,8 @@ type Props = {
   fetchArgs: FetchArgs;
   /** Restricts the list to one operation, e.g. a single Azure Function. */
   operationName?: string;
+  /** Telemetry scope and time range to start with, as `scope:range`, e.g. `exceptions:PT24H`. */
+  initialSelection?: `${TelemetryScope}:${TimeRange}`;
 };
 
 const severities = ["Verbose", "Information", "Warning", "Error", "Critical"];
@@ -44,9 +46,9 @@ const Fenced = (text: string) => `\`\`\`\n${text.replaceAll("```", "ˋˋˋ")}\n\
 const ItemMarkdown = (item: TelemetryItem) =>
   [`### ${item.title.replaceAll("\n", " ").slice(0, 200)}`, item.message ? Fenced(item.message) : ""].join("\n\n");
 
-export const AppInsightsLogs = ({ app, fetchArgs, operationName }: Props) => {
+export const AppInsightsLogs = ({ app, fetchArgs, operationName, initialSelection }: Props) => {
   const appId: string | undefined = app.properties?.AppId;
-  const [selection, setSelection] = useState("problems:PT1H");
+  const [selection, setSelection] = useState<string>(initialSelection ?? "problems:PT1H");
   const [scope, range] = selection.split(":") as [TelemetryScope, TimeRange];
 
   // Not cached: telemetry can contain personal data and goes stale quickly.

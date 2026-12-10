@@ -22,5 +22,5 @@ export type ResourceTypeDefinition = {
   icon: Image.ImageLike;
   status?: (resource: AzureResource) => ResourceStatus | undefined;
   /** Type-specific actions. The first one becomes the primary (↵) action. */
-  Actions?: (context: ResourceContext) => JSX.Element;
+  Actions?: (context: ResourceContext) => React.JSX.Element;
 };
