@@ -1,0 +1,62 @@
+{
+  "$schema": "https://www.raycast.com/schemas/extension.json",
+  "name": "github-overview",
+  "title": "GitHub Overview",
+  "description": "Widgets for my GitHub goals and Actions spend",
+  "icon": "extension-icon.png",
+  "author": "eimerreis",
+  "categories": ["Developer Tools"],
+  "license": "MIT",
+  "preferences": [
+    {
+      "name": "personalAccessToken",
+      "type": "password",
+      "title": "Personal Access Token",
+      "required": true,
+      "description": "Classic token: `repo` and `user` scopes. Fine-grained token: Issues (read) and Plan (read)."
+    },
+    {
+      "name": "includedActionsBudget",
+      "type": "textfield",
+      "title": "Included Actions Budget (USD)",
+      "default": "18",
+      "required": false,
+      "description": "Actions compute included in your plan per month, in US dollars."
+    }
+  ],
+  "commands": [],
+  "widgets": [
+    {
+      "name": "goals",
+      "title": "Goals",
+      "description": "Open issues labeled goal across your repositories, most recently updated first",
+      "interval": "30m"
+    },
+    {
+      "name": "actions-budget",
+      "title": "Actions Budget",
+      "description": "This month's GitHub Actions spend against your included budget, with a month-end projection",
+      "interval": "1h"
+    }
+  ],
+  "dependencies": {
+    "@raycast/api": "^2.16.0",
+    "@raycast/utils": "^2.3.3"
+  },
+  "devDependencies": {
+    "@raycast/eslint-config": "^1.0.11",
+    "@types/node": "26.6.5",
+    "@types/react": "19.3.0",
+    "eslint": "^8.57.0",
+    "prettier": "^3.3.3",
+    "typescript": "^5.4.5"
+  },
+  "scripts": {
+    "build": "ray build",
+    "dev": "ray develop",
+    "fix-lint": "ray lint --fix",
+    "lint": "ray lint",
+    "prepublishOnly": "echo \"\\n\\nIt seems like you are trying to publish the Raycast extension to npm.\\n\\nIf you did intend to publish it to npm, remove the \\`prepublishOnly\\` script and rerun \\`npm publish\\` again.\\nIf you wanted to publish it to the Raycast Store instead, use \\`npm run publish\\` instead.\\n\\n\" && exit 1",
+    "publish": "npx @raycast/api@latest publish"
+  }
+}
